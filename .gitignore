@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.netlify/
+.firebase/
+.env*
+/src/*.json
+/audio/
+*.log
+*.sqlite*
+*.dpapi
+*.pem
+*.key
+*.zip
+*.pdf
+*service-account*.json
+*firebase-adminsdk*.json
+pte-master-*.json

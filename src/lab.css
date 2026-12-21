@@ -1,0 +1,52 @@
+.shelfPage{max-width:1000px}
+.shelfPage .shelves{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 5%}
+.shelves .intensive{background:linear-gradient(135deg,#373068,#6854b8 67%,#b7abef)}
+.shelves .listening{background:linear-gradient(135deg,#084638,#147568 72%,#64cfa4)}
+.shelves .writing{background:linear-gradient(135deg,#713916,#b45824 70%,#ffa661)}
+.shelves .speaking{background:linear-gradient(135deg,#6c2348,#b34568 65%,#ed9db7)}
+.shelves .advanced{background:linear-gradient(135deg,#29272a,#554634 66%,#b88d53)}
+.shelves .advanced strong{font-size:27cqw}
+.shelves .supplement{background:linear-gradient(135deg,#1b3346,#38748f 68%,#8dcfd3)}
+.shelves section:nth-child(2n) .cover i{border-radius:14%;transform:rotate(38deg);bottom:-77%}
+.shelves section:nth-child(3n) .cover i{right:16%;bottom:-89%}
+.shelves section:nth-child(4n + 1) .cover i{bottom:-73%}
+.shelves .cover strong{font-size:16.5cqw}
+.shelves .advanced strong{font-size:27cqw}
+.shelves .cover:after{position:absolute;content:'';inset:0;background:linear-gradient(90deg,#ffffff21,#0001 3%,#0002 4%,transparent 7%)}
+.media .sound{padding:16px 22px 12px;background:var(--surface);border-radius:18px;margin-bottom:25px}
+.sound .line{min-height:28px}
+.sound label{font-size:14px;color:var(--muted)}
+.sound input[type=range]{width:100%;border:0;min-height:22px;padding:0;margin:14px 0 0;accent-color:var(--blue)}
+.sound .line+.line{border:0}
+.caution{max-width:540px;margin:14px auto;text-align:center}
+.media .passage{line-height:1.9}
+.media .gap{font-size:16px;color:var(--blue);width:132px;border:0;background:var(--selected);margin:3px 0;border-radius:6px 6px 0 0;border-bottom:2px solid currentColor;text-align:center;padding:4px}
+.media .gap.err{color:var(--bad)}.media .gap.right{color:var(--good)}
+.highlighter button{min-height:36px;padding:0 4px;border-radius:5px;font:inherit}
+.highlighter button:is(:hover,[aria-pressed=true]){background:var(--selected);color:var(--blue)}
+.highlighter button[aria-pressed=true]{box-shadow:inset 0 -2px var(--blue)}
+.highlighter button.hit{color:var(--good);box-shadow:inset 0 -2px var(--good)}
+.highlighter button.miss,.highlighter button.omitted{color:var(--bad);box-shadow:inset 0 -2px var(--bad)}
+.highlighter button.miss{text-decoration:line-through}
+.record{color:var(--bad);border-radius:60px;border:1px solid currentColor;padding:9px 20px;display:inline-flex;align-items:center;gap:9px}
+.record:before{content:'';width:12px;height:12px;border-radius:50%;background:currentColor}
+.recording:before{border-radius:2px}
+.playback{display:block;margin:14px 0;max-width:100%;width:100%}
+.oralCheck{display:flex;gap:10px;align-items:center;font-size:15px}
+.oralCheck input{width:19px;margin:0;accent-color:var(--blue)}
+.report h3{color:var(--text);margin:18px 0 8px}
+.report p{overflow-wrap:anywhere}
+.chart{padding:22px;margin:16px 0;border:1px solid var(--line);border-radius:18px}
+.chart figcaption{color:var(--muted);margin-bottom:12px;font-size:14px}
+.chart table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.chart td,.chart th{border-bottom:1px solid var(--hair);padding:10px 4px;text-align:left;font-weight:500}
+.chart td:last-child{text-align:right}
+.chart .plot{width:45%}
+.chart .plot span{display:block;height:16px;border-radius:4px;background:var(--fill)}
+.chart th i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:8px}
+.chart .pie{width:190px;aspect-ratio:1;border-radius:50%;margin:auto}
+.process{list-style-position:inside;display:grid;gap:14px;grid-template-columns:repeat(2,1fr);padding:0}
+.process li{background:var(--selected);color:var(--blue);padding:14px;border-radius:12px}
+@media(max-width:870px){.shelfPage .shelves{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:610px){.shelfPage .shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 6%}.media .sound{padding:15px}.chart{padding:14px}.chart table,.process{font-size:14px}.chart .plot{width:32%}.highlighter button{min-height:39px}.media .passage{font-size:17px}}
+@media(min-width:780px){.home{padding-top:34px}.home .hero{padding-bottom:26px}.home article{padding:19px 0 12px}.home article+article{padding-left:32px}.home article p{margin:7px 0 2px}.home article h2{font-size:28px}}
