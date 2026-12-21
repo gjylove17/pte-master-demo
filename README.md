@@ -1,32 +1,15 @@
-# PTE MASTER Demo
+# PTE MASTER · 公开体验版
 
-**[在线演示 · Open the demo](https://gjylove17.github.io/pte-master-demo/)**
+[打开演示网页](https://gjylove17.github.io/pte-master-demo/)
 
-PTE MASTER 是一个从个人备考需求出发的 PTE Academic 学习工具。这个展示版用少量自编样题，演示词汇拼写与复习、阅读填空、写作草稿，以及部分听说练习。
+这份演示沿用正式版的学习首页、书架动效、拼写反馈和听说读写练习界面。词书和练习均为原创示例，数量与正式版不同。免登录，进度只保存在当前浏览器；发音依赖浏览器的英文合成语音。
 
-## 在本地运行
+本仓库不包含正式题库、授权后台或云端凭据。
 
-需要 Node.js 24 和 npm。下载源码后，在项目目录依次运行：
+## 本地运行
 
-```sh
 npm ci
 npm run demo
 npm run dev
-```
 
-打开终端显示的本地地址。不要直接双击源码目录里的 index.html。
-
-## 构建
-
-```sh
-npm run build
-npm run preview
-```
-
-生成的页面在 dist/。示例语音由浏览器提供，效果取决于设备。练习记录保存在当前浏览器。
-
-## 展示范围
-
-- React、TypeScript、Vite。示例由 scripts/demo.mjs 生成，按题型加载。
-- 这是独立前端演示，不需要 Firebase、Netlify、账号或授权码。生产版后台、完整题库和正式音频不在此仓库。
-- 页面中的题型入口不代表展示版每个题型都附样题。练习反馈不是 Pearson 官方评分，项目与 Pearson 无隶属关系。
+使用 npm run build 生成可独立运行的 dist/index.html。

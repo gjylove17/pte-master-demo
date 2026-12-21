@@ -45,12 +45,6 @@ export function Player({q,disabled}:{q:Exercise;disabled:boolean}){
       if(!audio.src){
         const preset=document.getElementById(asset)
         if(preset)audio.src='data:audio/mpeg;base64,'+preset.textContent
-        else if(window.ptem){
-          const blob=await window.ptem.audio(asset)
-          if(!live.current||attempt.current!==run)return
-          url.current=URL.createObjectURL(blob)
-          audio.src=url.current
-        }else if(location.protocol==='http:'||location.protocol==='https:')audio.src='/audio/'+asset+'.mp3'
         else throw Error()
       }
       if(state!=='paused')audio.currentTime=0

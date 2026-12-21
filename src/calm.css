@@ -1,0 +1,28 @@
+/* Linear-inspired refinement, with the original PTE layout and controls intact. */
+:root[data-polish=on]{--soft-rule:#e7e7ea;--quiet-link:#404853;--action:#1167c5;--action-hover:#0d56a6;--calm-head:#18191d}
+:root[data-polish=on][data-theme=dark]{--bg:#17181b;--text:#f1f1f3;--muted:#a6a9b2;--nav:#18191de9;--soft-rule:#2b2d33;--quiet-link:#c5c8d0;--action:#0969da;--action-hover:#0b59b6;--calm-head:#f3f3f5;--line:#484b54}
+:root[data-polish=on] header{border-bottom-color:var(--soft-rule)}
+:root[data-polish=on] header nav{max-width:1000px;padding-inline:clamp(18px,3.4vw,32px);height:56px}
+:root[data-polish=on] header .brand{font-size:15px;letter-spacing:-.015em}
+:root[data-polish=on] header .settings{color:var(--muted)}
+:root[data-polish=on] header .settings:hover{color:var(--text)}
+:root[data-polish=on] .home{max-width:1000px;padding:clamp(30px,6.1vh,61px) clamp(18px,3.4vw,32px) 22px}
+:root[data-polish=on] .home .hero{padding:0 0 clamp(22px,4.6vh,41px);border-bottom:1px solid var(--soft-rule)}
+:root[data-polish=on] .home .hero h1{font-size:clamp(37px,5.3vw,58px);line-height:1.08;font-weight:680;letter-spacing:-.045em;color:var(--calm-head)}
+:root[data-polish=on] .home .hero .sub{margin:10px 0 19px;color:var(--muted);font-size:14px}
+:root[data-polish=on] .home .hero .primary{min-height:44px;padding:9px 16px;border-radius:11px;background:var(--action);color:#fff;font-size:14px}
+:root[data-polish=on] .home .hero .primary:hover:not(:disabled){background:var(--action-hover)}
+:root[data-polish=on] .home .shelfLink{margin-left:15px}
+:root[data-polish=on] .home .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(25px,8vw,120px);border-bottom:1px solid var(--soft-rule)}
+:root[data-polish=on] .home .grid article{min-width:0;border:0;padding:18px 0 11px}
+:root[data-polish=on] .home .grid article h2{font-size:clamp(18px,2.35vw,22px);font-weight:620;letter-spacing:-.02em;color:var(--calm-head)}
+:root[data-polish=on] .home .grid article p{color:var(--muted);font-size:14px;margin:5px 0 0;line-height:1.65}
+:root[data-polish=on] .home .link{color:var(--quiet-link);font-size:14px;font-weight:540;min-height:44px;text-align:left}
+:root[data-polish=on] .home .link:hover,:root[data-polish=on] .home .link:focus-visible{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+:root[data-polish=on] .home .footlinks{padding-top:7px;column-gap:18px}
+:root[data-polish=on] .home .footlinks .link{color:var(--muted);font-size:13px}
+@media(max-width:520px){:root[data-polish=on] .home .grid{grid-template-columns:1fr;border:0}
+:root[data-polish=on] .home .grid article{border-bottom:1px solid var(--soft-rule);padding:12px 0 6px}
+:root[data-polish=on] .home .hero h1{font-size:39px}
+:root[data-polish=on] header .nav-tools{gap:12px}
+:root[data-polish=on] .home .shelfLink{margin-left:10px}}

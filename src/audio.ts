@@ -1,12 +1,6 @@
 import type {Settings,Word} from './learning'
 
-declare global {
-  interface Window {
-    ptem?:{id:string;watch:()=>void;audio:(asset:string)=>Promise<Blob>}
-  }
-}
 const audio = new Audio()
-let blobUrl=''
 let generation=0
 let timer:number|undefined
 let badAudio=false
@@ -50,18 +44,9 @@ export function speak(word:Word,settings:Settings,kind:'word'|'sentence'='word',
   }
   async function play(){
     if(token!==generation)return
-    if(!track&&!window.ptem){fallback();return}
+    if(!track){fallback();return}
     if(audio.dataset.key!==key){
       if(track)audio.src='data:audio/mpeg;base64,'+track.textContent
-      else{
-        try{
-          const clip=await window.ptem!.audio(key)
-          if(token!==generation)return
-          if(blobUrl)URL.revokeObjectURL(blobUrl)
-          blobUrl=URL.createObjectURL(clip)
-          audio.src=blobUrl
-        }catch{fallback();return}
-      }
       audio.dataset.key=key
     }
     audio.currentTime=0

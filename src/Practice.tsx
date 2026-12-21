@@ -32,7 +32,7 @@ function Listening({word,settings,onSpell}:{word:Word;settings:Settings;onSpell:
     const visibility=()=>{if(document.hidden)setPause(true)}
     document.addEventListener('visibilitychange',visibility)
     const key=(ev:KeyboardEvent)=>{
-      if(ev.code==='Space' && ev.target===document.body){ev.preventDefault();onSpell()}
+      if((ev.code==='Space'||ev.key==='Enter') && ev.target===document.body){ev.preventDefault();onSpell()}
     }
     window.addEventListener('keydown',key)
     return ()=>{
@@ -86,7 +86,7 @@ export default function Practice({data,word,commit,home,complete}:Props){
       if(phase==='spell'&&daily&&!blind)speak(word,settings)
     }else if(phase==='sentence'||phase==='reveal'){
       action.current?.focus({preventScroll:true})
-      speak(word,settings,phase==='sentence'?'sentence':'word')
+      if(phase!=='sentence'||word.sentence)speak(word,settings,phase==='sentence'?'sentence':'word')
     }
     return ()=>{window.clearTimeout(timer.current);silence()}
   },[phase])
@@ -152,12 +152,12 @@ export default function Practice({data,word,commit,home,complete}:Props){
         </div>
       </>}
       {phase==='sentence'&&<>
-        <p className="muted">例句跟读</p>
-        <p className="sentence" lang="en">{word.sentence.split(new RegExp('('+word.word+')','gi')).map((part,i)=>
+        <p className="muted">{word.sentence?'例句跟读':'这条词汇暂无例句'}</p>
+        <p className="sentence" lang="en">{word.sentence.split(new RegExp('('+word.word.split('').map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('')+')','gi')).map((part,i)=>
           i%2?<strong key={i}>{part}</strong>:part)}</p>
         <p className="translation">{word.translation}</p>
         <div className="actions">
-          <button className="link" onClick={()=>speak(word,settings,'sentence')}>重听例句</button>
+          {word.sentence&&<button className="link" onClick={()=>speak(word,settings,'sentence')}>重听例句</button>}
           <button className="primary" ref={action} onClick={nextWord}>{round.queue.length===1?'完成本轮':'下一词 →'}</button>
         </div>
       </>}

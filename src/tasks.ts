@@ -16,6 +16,23 @@ export const modules={
 }
 export const counts={reading:modules.reading.length,writing:modules.writing.length}
 const byId=new Map<string,Question>([...modules.reading,...modules.writing].map(q=>[q.id,q]))
+const normalized=(x:string)=>x.normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase()
+const signature=(q:Question)=>q.type+'|'+normalized('prompt' in q?q.prompt:q.type==='RO'?q.segments.map(s=>s.text).join(' '):q.passage)
+const registered=new Set(Array.from(byId.values(),signature))
+export function registerQuestions(batch:string,qs:Question[]){
+  qs.forEach((q,i)=>{
+    const id='orig-import-'+batch+'-'+(i+1)
+    const sig=signature(q)
+    if(byId.has(id)||registered.has(sig))return
+    const row={...q,id}
+    registered.add(sig)
+    byId.set(id,row)
+    if('prompt' in row)modules.writing.push(row)
+    else modules.reading.push(row)
+  })
+  counts.reading=modules.reading.length
+  counts.writing=modules.writing.length
+}
 export const correct=(q:Question)=>'prompt' in q?[]:q.type==='RO'?q.correct_display_order:q.blanks.map(x=>x.answer)
 export function wrong(q:Question,t?:Task){
   const previous=t?.attempts?.at(-1)

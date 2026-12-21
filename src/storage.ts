@@ -1,10 +1,10 @@
 import type {Data, Round} from './learning'
 import {day,defaultState,modes} from './learning'
-import {aliases,canonical,books,allWords as words} from './books'
+import {aliases,canonical,books,bookIds} from './books'
 import {validateTask} from './tasks'
 
-const key='pte-master.study.v1'+(window.ptem?'.'+window.ptem.id:'')
-const known=new Set(words.map(w=>w.id))
+const key='pte-master.public-demo.v2'
+const known=bookIds
 const validDate=(d:unknown)=>typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && day(new Date(d+'T12:00:00'))===d
 const count=(n:number)=>Number.isSafeInteger(n) && n>=0
 function validRound(r:Round,complete:boolean){

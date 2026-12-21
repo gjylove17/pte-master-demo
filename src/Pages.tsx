@@ -4,14 +4,14 @@ import {doneCount,dueWords,makeRound,modes,shuffled} from './learning'
 import {exportData,parseBackup} from './storage'
 import {Speed,type Commit} from './Practice'
 import {speak} from './audio'
-import {books,allWords,byId,selected} from './books'
+import {books,allWords,byId,selected,extraBookIds} from './books'
 import {counts} from './tasks'
 import {media} from './mediaBank'
 export {byId}
 const get=(id:string)=>byId.get(id)!
-export type Page='home'|'history'|'settings'|'practice'|'summary'|'library'|'shelf'|'reading'|'writing'|'listening'|'speaking'|Mode
+export type Page='entry'|'home'|'history'|'settings'|'practice'|'summary'|'library'|'shelf'|'reading'|'writing'|'listening'|'speaking'|Mode
 export type PageProps={
-  data:Data; today:string; go:(target:Page)=>void; start:(round:Round)=>void;commit:Commit
+  data:Data; today:string; go:(target:Page,book?:keyof typeof books)=>void; start:(round:Round)=>void;commit:Commit
 }
 function datestr(date:string){
   const [,month,d]=date.split('-')
@@ -36,20 +36,21 @@ export function Home({data,today,go,start}:PageProps){
   const next=Object.values(data.records).flatMap(e=>e.due?[e.due]:[]).sort()[0]
   const remaining=book.length-total
   const quick=Math.min(10,remaining)
+  const sameRound=!!current&&(current.mode!=='new'||current.title.startsWith(title+' · '))
   function resume(){
-    if(current){go('practice');return}
-    if(due.length){go('review');return}
+    if(sameRound){go('practice');return}
+    if(!current&&due.length){go('review');return}
     if(!remaining){go('extra');return}
     const ids=book.filter(w=>!data.records[w.id]?.learned).slice(0,quick).map(w=>w.id)
     start(makeRound('new',ids,title+' · 整本顺序'))
   }
-  return <main className="home">
-    <section className="hero">
-      <h1>背单词</h1>
-      <p className="sub">{current?
-        <>{modes[current.mode]} · {current.title} · 已完成 {doneCount(current)} / {current.size}</>:
-        <>{title} · 已学 {total} / {book.length}</>}</p>
-      <button className="primary" onClick={resume}>{current?'继续上次练习':due.length?'复习到期词':remaining?'快速开始 · '+quick+' 词':'自由复习'}</button>
+  return <main className="home cb-study">
+    <section className="hero cb-hero-study">
+      <h1 data-study-title tabIndex={-1}>背单词</h1>
+      <p className="sub">{title} · 已学 {total} / {book.length}</p>
+      {current&&<p className="muted small">未完成：{current.title} · {doneCount(current)} / {current.size}
+        {!sameRound&&<button className="link shelfLink" onClick={()=>go('practice')}>继续上次 →</button>}</p>}
+      <button className="primary" onClick={resume}>{sameRound?'继续上次练习':!current&&due.length?'复习到期词':remaining?'快速开始 · '+quick+' 词':'自由复习'}</button>
       <button className="link shelfLink" onClick={()=>go('shelf')}>我的书架 →</button>
     </section>
     <section className="grid">
@@ -80,31 +81,85 @@ export function Home({data,today,go,start}:PageProps){
   </main>
 }
 
-export function Shelf({data,commit,go}:PageProps){
-  function choose(id:keyof typeof books,browse=false){
-    if(commit(d=>{d.bookId=id}))go(browse?'library':'new')
+function FeaturedCover(){
+  return <span className="cb-feature-cover"><span className="cb-spine-label">VOCABULARY / 01</span>
+    <strong>PTE<br/>学术词汇</strong>
+    <svg viewBox="0 0 75 75" width="65" height="65" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
+      <circle cx="37" cy="36" r="29"/><path d="M14 61Q47 37 58 10M48 30q15 2 13-15-9 1-13 15zM39 40q-3-13 6-19 4 13-6 19zM30 48q14 2 19-8-13 0-19 8zM22 54q-3-12 6-17 2 10-6 17z"/>
+    </svg>
+  </span>
+}
+export function BookLanding({data,today,go,start}:PageProps){
+  const featured=data.bookId??'main'
+  const {title,book}=selected(data)
+  function continueLearning(){
+    const current=data.current
+    if(current?.mode==='new'&&current.title.startsWith(title+' · ')){go('practice');return}
+    const fresh=book.filter(w=>!data.records[w.id]?.learned).slice(0,10).map(w=>w.id)
+    if(!fresh.length){
+      // Stay on the selected book when all new words are done; do not open another round.
+      go('library');return
+    }
+    start(makeRound('new',fresh,title+' · 整本顺序'))
   }
-  return <main className="narrow shelfPage">
+  const routes=[['reading','阅读'],['writing','写作'],['listening','听力'],['speaking','口语']] as const
+  return <main className="cb-landing">
+    <p className="cb-eyebrow">PERSONAL LIBRARY</p>
     <h1>我的书架</h1>
-    <p className="sub">选择封面开始学习。不同词书中的相同单词共用学习进度。</p>
-    <div className="shelves">
-      {(Object.keys(books) as (keyof typeof books)[]).map((id,i)=>{
-        const b=books[id],total=b.words.length,done=b.words.filter(w=>data.records[w.id]?.learned).length
-        return <section key={id}>
-          <button className="coverBtn" aria-label={'选择'+b.title} onClick={()=>choose(id)}>
-            <span className={'cover '+id}><span>VOLUME 0{i+1}</span><strong>{b.subtitle}</strong><span>Vocabulary</span><i/><b>PTE MASTER</b></span>
-            <strong>{b.title}</strong>
-          </button>
-          <p className="muted small">已学 {done} / {total}</p>
-          <progress value={done} max={total} aria-label={b.title+'学习进度'}/>
-          <div className="shelfActions"><button className="link" onClick={()=>choose(id,true)}>浏览词书</button>
-            {(data.bookId??'main')===id&&<small>当前词书</small>}</div>
-        </section>
-      })}
+    <p className="cb-lead">把今天要学的，放在最顺手的地方。</p>
+    <div className="cb-hero-grid">
+      <button className="cb-book-opening" data-book-opening aria-label="打开书架" onClick={()=>go('shelf')}>
+        <span className="cb-landing-cover" data-landing-book={featured}>
+          {featured==='main'?<FeaturedCover/>:<span className={'cover '+featured}><span>VOCABULARY / PTE</span><strong>{books[featured].subtitle}</strong><span>Vocabulary</span><i/><b>PTE MASTER</b></span>}
+        </span><span className="cb-open-tag">打开书架 <span aria-hidden="true">↗</span></span>
+      </button>
+      <section className="cb-current"><p className="cb-eyebrow">CURRENT BOOK</p><h2>{title}</h2>
+        <p className="cb-lead">选好了。准备好再开始练习。</p>
+        <div className="cb-landing-actions">
+          <button className="cb-primary" onClick={continueLearning}>继续学习 <span aria-hidden="true">→</span></button>
+          <button className="cb-review-quick" onClick={()=>go('review')}>复习{dueWords(data,today).length>0&&<small>{dueWords(data,today).length}</small>}</button>
+        </div>
+      </section>
     </div>
-    <p className="small muted">复习和错词集会汇总所有词书。切换词书后，仍可从首页继续上次练习。</p>
+    <section className="cb-paths"><h2>专项练习</h2><div>{routes.map(([id,label])=><button className="cb-link" key={id} onClick={()=>go(id)}>{label}<span aria-hidden="true">↗</span></button>)}</div></section>
+    <div className="footlinks"><button className="link" onClick={()=>go('library')}>查看当前词表</button><button className="link" onClick={()=>go('history')}>错词与进度</button></div>
   </main>
 }
+const cbGroups=[
+  {label:'核心词书', ids:['main','reading']},
+  {label:'专项词书', ids:['intensive','listening','writing','speaking']},
+  {label:'进阶与扩展', ids:['advanced','supplement']}
+] as const
+export function Shelf({data,commit,go}:PageProps){
+  function choose(id:keyof typeof books,browse=false){
+    if(commit(d=>{d.bookId=id}))go(browse?'library':'entry',browse?undefined:id)
+  }
+  return <main className="cb-shelf">
+    <div className="cb-shelf-top"><p className="cb-eyebrow">PERSONAL LIBRARY / COLLECTION</p><button className="cb-shelf-back" onClick={()=>go('entry')}>← 返回首页</button></div>
+    <h1 data-shelf-title tabIndex={-1}>我的书架</h1>
+    <p className="cb-lead">挑一本书，回到你熟悉的练习页。</p>
+    <div className="cb-shelf-groups">
+      {[...cbGroups,...(extraBookIds.length?[{label:'新增词书',ids:extraBookIds}]:[])].map(g=><section className="cb-shelf-group" key={g.label}>
+        <div className="cb-group-head"><h2>{g.label}</h2><span>{g.ids.length} 本</span></div>
+        <div className="cb-books">
+          {g.ids.map(id=>{
+            const b=books[id],done=b.words.filter(w=>data.records[w.id]?.learned).length
+            return <article className={'cb-book-tile '+(id==='main'?'cb-feature-tile':'')} key={id}>
+              <button className="cb-shelf-book" aria-label={'选择'+b.title} onClick={()=>choose(id)}>
+                <span className="cb-cover-wrap" data-shelf-book={id} data-shelf-current={(data.bookId??'main')===id?'yes':undefined}>
+                  {id==='main'?<FeaturedCover/>:<span className={'cover '+id}><span>VOCABULARY / PTE</span><strong>{b.subtitle}</strong><span>Vocabulary</span><i/><b>PTE MASTER</b></span>}
+                </span>
+                <strong className="cb-name">{b.title}</strong>
+                <span className="cb-book-meta">已学 {done} / {b.words.length}{(data.bookId??'main')===id?' · 当前选中':''}</span>
+              </button>
+            </article>
+          })}
+        </div>
+      </section>)}
+    </div>
+  </main>
+}
+
 
 function Count({max,confirm}:{max:number;confirm:(count:number)=>void}){
   const [value,setValue]=useState(String(Math.min(max,10)))

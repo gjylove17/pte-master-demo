@@ -1,7 +1,11 @@
 import {createRoot} from 'react-dom/client'
+import {flushSync} from 'react-dom'
+import {morphLibrary} from './book-flight'
+import {books} from './books'
+import {loadDemoBooks} from './demo-books'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {day, type Data, type Round} from './learning'
-import {byId,Home,Shelf,Library,Preferences,Setup,Summary,type Page} from './Pages'
+import {byId,BookLanding,Shelf,Library,Preferences,Setup,Summary,type Page} from './Pages'
 import Practice,{type Commit} from './Practice'
 import {loadData,persist} from './storage'
 import {silence} from './audio'
@@ -10,11 +14,14 @@ import MediaLab from './MediaLab'
 import './style.css'
 import './extras.css'
 import './lab.css'
+import './calm.css'
+import './workbench.css'
+import './shelf-flow.css'
 
 function App({initial}:{initial:Data}){
   const [data,render]=useState(initial)
   const latest=useRef(initial)
-  const [page,setPage]=useState<Page>('home')
+  const [page,setPage]=useState<Page>('entry')
   const [today,setToday]=useState(day)
   const [notice,setNotice]=useState('')
   const [silent,setSilent]=useState(false)
@@ -48,13 +55,41 @@ function App({initial}:{initial:Data}){
       window.removeEventListener('voice-status',status)
     }
   },[])
-  function go(target:Page){
-    silence()
-    setSilent(false)
-    setToday(day())
-    setPage(target)
-    window.scrollTo(0,0)
+
+  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [allowPreviewMotion,setAllowPreviewMotion]=useState(false)
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange=()=>setReduced(media.matches)
+    media.addEventListener('change',onChange)
+    return ()=>media.removeEventListener('change',onChange)
+  },[])
+  const shelfBusy=useRef(false)
+  function go(request:Page,chosen?:keyof typeof books){
+    const target=request==='home'?'entry':request
+    if(shelfBusy.current)return
+    const withinScene=(page==='entry'&&target==='shelf')||(page==='shelf'&&target==='entry')
+    const update=()=>{
+      silence()
+      setSilent(false)
+      setToday(day())
+      setPage(target)
+      window.scrollTo({top:0,behavior:'instant'})
+    }
+    const focusDestination=()=>{
+      const selector=target==='shelf'?'.cb-shelf-layer:not([inert]) [data-shelf-title]':'.cb-home-layer:not([inert]) [data-book-opening]'
+      requestAnimationFrame(()=>document.querySelector<HTMLElement>(selector)?.focus({preventScroll:true}))
+    }
+    if(withinScene&&(!reduced||allowPreviewMotion)&&typeof Element.prototype.animate==='function'){
+      shelfBusy.current=true
+      void morphLibrary(target==='shelf',chosen??latest.current.bookId??'main',()=>flushSync(update))
+        .finally(()=>{shelfBusy.current=false;focusDestination()})
+      return
+    }
+    update()
+    if(withinScene)focusDestination()
   }
+
   function launch(r:Round){
     if(commit(d=>{d.current=r}))go('practice')
   }
@@ -69,8 +104,8 @@ function App({initial}:{initial:Data}){
   const focus=page==='practice'
   return <>
     <header><nav aria-label="主要导航">
-      <button className="brand" onClick={()=>go('home')}>PTE MASTER</button>
-      <div className="nav-tools">
+      <button className="brand" onClick={()=>go('entry')}>PTE MASTER</button>
+      <div className="nav-tools"><span className="demo-label" title="原创示例，不使用正式题库">公开演示</span>
         {!focus&&<button className="settings" onClick={()=>go(page==='settings'?'home':'settings')}>{page==='settings'?'首页':'设置'}</button>}
         <select aria-label="外观" className="theme" value={data.settings.theme}
           onChange={e=>commit(d=>{d.settings.theme=e.target.value==='dark'?'dark':'light'})}>
@@ -80,10 +115,19 @@ function App({initial}:{initial:Data}){
     </nav></header>
     {notice&&<p role="alert" className="warning">{notice} <button className="link" onClick={()=>location.reload()}>重新载入</button></p>}
     {silent&&<p className="warning" role="status">合成语音播放受限，请允许当前页面播放声音。</p>}
-    {page!=='home'&&!focus&&<div className="back"><button className="link" onClick={()=>go('home')}>← 学习首页</button></div>}
-    {page==='home'&&<Home {...props}/>}
+    {page!=='entry'&&page!=='shelf'&&!focus&&<div className="back"><button className="link" onClick={()=>go(page==='home'?'entry':'home')}>{page==='home'?'← 返回入口':'← 学习首页'}</button></div>}
+    {(page==='entry'||page==='shelf')&&reduced&&<aside className="cb-motion-preview">
+      <span>{allowPreviewMotion?'仅此预览启用了换书动效':'系统关闭了动画，想看换书效果可单独开启。'}</span>
+      <button type="button" aria-pressed={allowPreviewMotion} onClick={()=>setAllowPreviewMotion(v=>!v)}>
+        {allowPreviewMotion?'恢复系统设置':'开启换书动效'}
+      </button>
+    </aside>}
+    {(page==='entry'||page==='shelf')&&<div className="cb-library-scene" data-scene={page}>
+      <div className="cb-library-layer cb-home-layer" inert={page!=='entry'}><BookLanding {...props}/></div>
+      <div className="cb-library-layer cb-shelf-layer" inert={page!=='shelf'}><Shelf {...props}/></div>
+    </div>}
+
     {(page==='new'||page==='review'||page==='test'||page==='redo'||page==='extra')&&<Setup {...props} mode={page}/>}
-    {page==='shelf'&&<Shelf {...props}/>}
     {(page==='reading'||page==='writing')&&<Questions key={page} section={page} {...props}/>}
     {(page==='listening'||page==='speaking')&&<MediaLab {...props} key={page} section={page}/>}
     {page==='settings'&&<Preferences {...props}/>}
@@ -101,11 +145,16 @@ function App({initial}:{initial:Data}){
     </dialog>
   </>
 }
-window.ptem?.watch()
+
 const root=createRoot(document.getElementById('root')!)
+function startApp(){
 try{
+  loadDemoBooks()
   root.render(<App initial={loadData()}/>)
 }catch{
-  root.render(<main className="narrow"><h1>学习记录读取失败</h1><p className="sub">请在正常浏览窗口打开，允许本地存储后重试。原记录仍保留在浏览器里。</p>
+  root.render(<main className="narrow"><h1>暂时无法载入学习内容</h1><p className="sub">请确认网络连接后重试。你的学习记录不会被删除。</p>
     <button className="primary" onClick={()=>location.reload()}>重试</button></main>)
 }
+
+}
+void startApp()
